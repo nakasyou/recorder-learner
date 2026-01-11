@@ -1,1 +1,8 @@
 @import "tailwindcss";
+
+.abcjs-current-note,
+.abcjs-current-note path,
+.abcjs-current-note text {
+  fill: #ef4444;
+  stroke: #ef4444;
+}

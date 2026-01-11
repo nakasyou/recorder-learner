@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "abcjs": "^6.6.0",
     "clsx": "^2.1.1",
     "solid-js": "^1.9.10",
     "tailwind-merge": "^3.4.0",

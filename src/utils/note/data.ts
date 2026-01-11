@@ -66,7 +66,7 @@ export const KEY_FREQUENCIES: { [key in Exclude<Key, 'rest'>]: number } = {
   "D5":  587.33,
   "D#5": 622.25,
   "E5":  659.25,
-  "F5":  698.46,
+  "F5":  680, // 698.46,
   "F#5": 739.99,
   "G5":  783.99,
   "G#5": 830.61,
