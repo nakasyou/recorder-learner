@@ -1,14 +1,17 @@
 import { onCleanup, onMount } from 'solid-js'
 import { tmemo, tsignal } from 'tsolid'
 import { type Key, KEY_FREQUENCIES } from './note/data'
+import type { Note } from './musics/types'
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max)
 
-/** 周波数(Hz)を KEY_FREQUENCIES の中で一番近い Key に丸める */
-const nearestKeyFromHz = (hz: number): Key => {
-  let bestKey: Key = 'C5'
+type KeyFrequencyEntry = [Exclude<Key, 'rest'>, number]
+
+/** 周波数(Hz)を与えられたキー群の中で一番近い Key に丸める */
+const nearestKeyFromHz = (hz: number, entries: KeyFrequencyEntry[]): Key => {
+  let bestKey: Key = entries[0]?.[0] ?? 'C5'
   let bestDiff = Number.POSITIVE_INFINITY
-  for (const [key, f] of Object.entries(KEY_FREQUENCIES) as [Key, number][]) {
+  for (const [key, f] of entries) {
     const d = Math.abs(f - hz)
     if (d < bestDiff) {
       bestDiff = d
@@ -16,6 +19,18 @@ const nearestKeyFromHz = (hz: number): Key => {
     }
   }
   return bestKey
+}
+
+const resolveFrequencyEntries = (notes?: Note[]) => {
+  const allEntries = Object.entries(KEY_FREQUENCIES) as KeyFrequencyEntry[]
+  if (!notes || notes.length === 0) return allEntries
+
+  const allowed = new Set<Exclude<Key, 'rest'>>()
+  for (const [key] of notes) {
+    if (key !== 'rest') allowed.add(key)
+  }
+  if (allowed.size === 0) return allEntries
+  return allEntries.filter(([key]) => allowed.has(key))
 }
 
 /**
@@ -105,7 +120,7 @@ const autoCorrelatePitch = (
   return clamp(hz, minHz, maxHz)
 }
 
-export const useAudioData = () => {
+export const useAudioData = (notes?: Note[]) => {
   const frequencyMap = tsignal<[Key, number][]>([])
 
   // 追加：無音判定
@@ -123,6 +138,8 @@ export const useAudioData = () => {
     }
     return max
   })
+
+  const frequencyEntries = resolveFrequencyEntries(notes)
 
   onMount(async () => {
     const audioContext = new AudioContext()
@@ -189,7 +206,7 @@ export const useAudioData = () => {
       if (!isNoSound.v) {
         const hz = autoCorrelatePitch(timeData, audioContext.sampleRate, 80, 2000)
         pitchHz.v = hz
-        pitchKey.v = hz ? nearestKeyFromHz(hz) : null
+        pitchKey.v = hz ? nearestKeyFromHz(hz, frequencyEntries) : null
       } else {
         pitchHz.v = null
         pitchKey.v = null
@@ -197,7 +214,7 @@ export const useAudioData = () => {
 
       // --- 周波数領域：既存の frequencyMap（必要なら継続） ---
       analyser.getByteFrequencyData(freqData)
-      frequencyMap.v = (Object.entries(KEY_FREQUENCIES) as [Key, number][]).map(([key, freq]) => [
+      frequencyMap.v = frequencyEntries.map(([key, freq]) => [
         key,
         getFrequencyFromData(freqData, freq),
       ])

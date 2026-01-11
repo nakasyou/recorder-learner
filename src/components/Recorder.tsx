@@ -135,12 +135,7 @@ export const RecorderIcon: Component<RecorderProps> = (props) => {
       <SingleHole x={50} y={230} state={f()[5] ?? 'open'} />
       {/* 6-7: ダブルホール */}
       <DoubleHole x={50} y={255} state={f()[6] ?? 'open'} />
-      <DoubleHole x={50} y={280} state={f()[7] ?? 'open'} />
-      {/* 足部管の飾り穴 (常にOpen・ダブル) */}
-      <g transform="translate(50, 340)">
-        <circle cx="-5" r="4" />
-        <circle cx="5" r="4" />
-      </g>
+      <DoubleHole x={50} y={280} state={f()[7] ?? 'open'} /> 
     </svg>
   )
 }
