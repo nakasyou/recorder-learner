@@ -31,7 +31,7 @@ export const RECORDER_FINGERS: {
   // 基本的に親指(0)以外の構成が変わる、またはサミングが必要になる
   "F5":  {0:"press",1:"open", 2:"press",3:"open", 4:"open", 5:"open", 6:"open", 7:"open"},
   "F#5": {0:"press",1:"open", 2:"press",3:"press",4:"open", 5:"open", 6:"open", 7:"open"}, // 下の指を使う場合もあり
-  "G5":  {0:"press",1:"open", 2:"open", 3:"open", 4:"open", 5:"open", 6:"open", 7:"open"},
+  "G5":  {0:"open",1:"open", 2:"press", 3:"open", 4:"open", 5:"open", 6:"open", 7:"open"},
   
   // ここからサミング (Thumb = half) 開始
   "G#5": {0:"half", 1:"open", 2:"press",3:"press",4:"press",5:"press",6:"half", 7:"open"},
